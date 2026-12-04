@@ -39,6 +39,7 @@ export async function deliver(alerts: AlertEvent[], s: AlertSettings, foreground
   if (!alerts.length) return;
   for (const a of alerts.slice(0, 3)) {
     if (s.push || !foreground) {
+      // Un fallo de notificación (permiso revocado, plataforma sin soporte) no debe impedir la alerta por voz
       await Notifications.scheduleNotificationAsync({
         content: {
           title: a.title,
@@ -48,7 +49,7 @@ export async function deliver(alerts: AlertEvent[], s: AlertSettings, foreground
           ...(Platform.OS === "android" ? { channelId: s.sound || s.vibration ? CHANNEL_SOUND : CHANNEL_SILENT } : {}),
         },
         trigger: null,
-      });
+      }).catch(() => undefined);
     }
   }
   if (s.vibration && foreground) {

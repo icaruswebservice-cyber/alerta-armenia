@@ -128,7 +128,7 @@ export default function SettingsScreen() {
           <Text style={[s.p, { marginRight: 8 }]}>Personalizada (m):</Text>
           <TextInput value={custom} onChangeText={setCustom} keyboardType="number-pad" placeholder="1500" placeholderTextColor={colors.muted}
             onEndEditing={() => { const v = parseInt(custom, 10); if (v >= 200 && v <= 20000) update({ radiusM: v }); }}
-            style={[s.input, { flex: 1, paddingVertical: 8 }]} />
+            style={[s.input, { flex: 1, minWidth: 0, paddingVertical: 8 }]} />
         </View>
         <Text style={[s.p, { marginTop: 8 }]}>Avisos a: {formatDistance(st.radiusM)} y luego más cerca. Se usa la distancia por carretera cuando está disponible.</Text>
       </Section>

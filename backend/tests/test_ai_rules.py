@@ -66,3 +66,10 @@ def test_minutes_ago():
 def test_never_coordinates():
     e, _ = A.analyze("tránsito por la avenida Centenario")
     assert not hasattr(e, "lat")
+
+
+def test_obra_con_carril_cerrado_es_obra():
+    e, _ = A.analyze("obras en la carrera 19, un carril cerrado")
+    assert e.category == "obra"
+    e, _ = A.analyze("cerraron la avenida bolivar por una manifestación")
+    assert e.category == "cierre"
