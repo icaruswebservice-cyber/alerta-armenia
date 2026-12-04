@@ -1,6 +1,6 @@
 import L from "leaflet";
 import { useEffect, useRef, useState } from "react";
-import { api, CAT_COLOR, CATEGORIES, type Category, fmt, type Incident, STATUS } from "../api";
+import { api, getApiUrl, CAT_COLOR, CATEGORIES, type Category, fmt, type Incident, STATUS } from "../api";
 
 interface History {
   incident: Incident;
@@ -144,7 +144,7 @@ export default function Incidents() {
                   <b>{r.origin}</b> {r.source ? `· ${r.source}` : ""} · {fmt(r.created_at)} · {Math.round(r.confidence * 100)}%
                   {r.message_text && <pre>{r.message_text}</pre>}
                   {r.description && <div className="muted">{r.description}</div>}
-                  {r.photo && <a href={`${import.meta.env.VITE_API_URL ?? "http://localhost:8000"}/media/${r.photo}`} target="_blank">Ver foto</a>}
+                  {r.photo && <a href={`${getApiUrl()}/media/${r.photo}`} target="_blank">Ver foto</a>}
                 </div>
               ))}
               {sel!.audit.length > 0 && <><h4>Moderación</h4>{sel!.audit.map((a, k) => <div key={k} className="muted">{fmt(a.at)} · {a.action} {a.detail ? JSON.stringify(a.detail) : ""}</div>)}</>}

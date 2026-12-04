@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
 import { initNotifications } from "../alerts/notifier";
+import { UpdatePrompt } from "../components/UpdatePrompt";
 import { AuthProvider } from "../store/auth";
 import { colors } from "../theme";
 
@@ -22,6 +23,7 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <StatusBar style="light" />
+      <UpdatePrompt />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.bg },

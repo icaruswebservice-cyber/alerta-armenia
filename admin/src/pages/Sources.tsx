@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, API_URL, fmt, type Source } from "../api";
+import { api, getApiUrl, fmt, type Source } from "../api";
 
 const TYPES = { whatsapp: "WhatsApp", telegram: "Telegram (bot)", webhook: "Webhook genérico", manual: "Manual", waze: "Waze Data Feed" };
 const STATUS_CLASS: Record<string, string> = { activa: "ok", silenciosa: "warn", error: "bad", inactiva: "muted", sin_datos: "muted" };
@@ -32,7 +32,7 @@ export default function Sources() {
   };
   const rename = (s: Source) => { const n = prompt("Nombre de la fuente", s.name); if (n) patch(s, { name: n }); };
 
-  const endpoint = (s: Source) => s.type === "telegram" ? `${API_URL}/webhooks/telegram/${s.id}` : s.type === "webhook" ? `${API_URL}/webhooks/generic/${s.id}` : s.type === "whatsapp" ? `${API_URL}/webhooks/whatsapp` : "";
+  const endpoint = (s: Source) => { const API_URL = getApiUrl(); return s.type === "telegram" ? `${API_URL}/webhooks/telegram/${s.id}` : s.type === "webhook" ? `${API_URL}/webhooks/generic/${s.id}` : s.type === "whatsapp" ? `${API_URL}/webhooks/whatsapp` : ""; };
 
   return (
     <>

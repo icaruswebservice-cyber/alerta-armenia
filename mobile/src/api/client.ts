@@ -1,5 +1,5 @@
 import { Incident } from "../alerts/types";
-import { API_URL } from "../config";
+import { getApiUrl } from "../config";
 import { getToken } from "../store/storage";
 
 export class ApiError extends Error {
@@ -18,7 +18,7 @@ async function request<T>(path: string, init: RequestInit = {}, auth = true): Pr
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 15000);
   try {
-    const r = await fetch(API_URL + path, { ...init, headers, signal: ctrl.signal });
+    const r = await fetch((await getApiUrl()) + path, { ...init, headers, signal: ctrl.signal });
     if (r.status === 204) return undefined as T;
     const body = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -48,6 +48,7 @@ export const api = {
   me: () => request<User>("/auth/me"),
   consent: (background_location: boolean) => request<User>("/auth/me/consent", { method: "POST", body: JSON.stringify({ background_location }) }),
   deleteAccount: () => request<void>("/auth/me", { method: "DELETE" }),
+  health: () => request<{ ok: boolean }>("/health", {}, false),
   config: () => request<{ city: { name: string; bbox: number[] } | null; route_distance: boolean; geocoder: string | null }>("/geo/config", {}, false),
   incidents: (lat: number, lon: number, radius_m: number, include_uncertain = true) =>
     request<Incident[]>(`/incidents?lat=${lat}&lon=${lon}&radius_m=${radius_m}&include_uncertain=${include_uncertain}`, {}, false),

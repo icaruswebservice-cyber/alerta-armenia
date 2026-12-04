@@ -12,7 +12,7 @@ import { AlertEvent, AlertSettings, DEFAULT_SETTINGS, formatDistance } from "../
 import { haversine } from "../alerts/geo";
 import { CATEGORY_LABEL, Incident, STATUS_LABEL } from "../alerts/types";
 import { CategoryBadge, timeAgo } from "../components/ui";
-import { WS_URL } from "../config";
+import { getWsUrl } from "../config";
 import { useAuth } from "../store/auth";
 import { loadSettings, saveSettings } from "../store/storage";
 import { categoryColor, colors, darkMapStyle } from "../theme";
@@ -86,8 +86,9 @@ export default function MapScreen() {
     let ws: WebSocket | null = null;
     let retry: ReturnType<typeof setTimeout>;
     let closed = false;
-    const connect = () => {
-      ws = new WebSocket(WS_URL);
+    const connect = async () => {
+      if (closed) return;
+      ws = new WebSocket(await getWsUrl());
       ws.onmessage = (e) => {
         try {
           const { data } = JSON.parse(String(e.data)) as { data: Incident };

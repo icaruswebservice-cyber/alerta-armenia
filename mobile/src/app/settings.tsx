@@ -2,7 +2,12 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Linking, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
+import * as Application from "expo-application";
+
 import { api } from "../api/client";
+import { getApiUrl, setApiUrl } from "../config";
+import { downloadAndInstall, findApkUpdate } from "../updates/apkUpdater";
+import { checkOta } from "../updates/otaUpdates";
 import { isBackgroundRunning, startBackground, stopBackground } from "../alerts/background";
 import { AlertSettings, DEFAULT_SETTINGS, formatDistance, PRESET_RADII } from "../alerts/engine";
 import { ALL_CATEGORIES, CATEGORY_LABEL } from "../alerts/types";
@@ -16,6 +21,9 @@ export default function SettingsScreen() {
   const [st, setSt] = useState<AlertSettings>(DEFAULT_SETTINGS);
   const [bg, setBg] = useState(false);
   const [custom, setCustom] = useState("");
+  const [server, setServer] = useState("");
+  const [serverMsg, setServerMsg] = useState<string | null>(null);
+  const [updMsg, setUpdMsg] = useState<string | null>(null);
 
   useEffect(() => {
     loadSettings().then((x) => {
@@ -23,7 +31,35 @@ export default function SettingsScreen() {
       if (!PRESET_RADII.includes(x.radiusM)) setCustom(String(x.radiusM));
     });
     isBackgroundRunning().then(setBg);
+    getApiUrl().then(setServer);
   }, []);
+
+  const saveServer = async () => {
+    const prev = await getApiUrl();
+    await setApiUrl(server);
+    try {
+      await api.health();
+      setServerMsg("Conectado ✓");
+    } catch {
+      await setApiUrl(prev);
+      setServer(prev);
+      setServerMsg("No responde ese servidor; se mantuvo el anterior.");
+    }
+  };
+
+  const checkUpdates = async () => {
+    setUpdMsg("Buscando…");
+    const ota = await checkOta(false);
+    const apk = await findApkUpdate().catch(() => null);
+    if (apk) {
+      setUpdMsg(`Descargando versión ${apk.versionName}…`);
+      downloadAndInstall(apk, (f) => setUpdMsg(`Descargando ${Math.round(f * 100)}%`)).catch((e) => setUpdMsg(e.message));
+    } else if (ota === "downloaded") {
+      setUpdMsg("Actualización descargada: se aplicará al volver a abrir la app.");
+    } else {
+      setUpdMsg("Tienes la última versión.");
+    }
+  };
 
   const update = (patch: Partial<AlertSettings>) => {
     const next = { ...st, ...patch };
@@ -134,6 +170,19 @@ export default function SettingsScreen() {
           <Button title="Abrir ajustes de la app" kind="ghost" onPress={() => Linking.openSettings()} style={{ marginTop: 10 }} />
         </Section>
       ) : null}
+
+      <Section title="Servidor">
+        <TextInput value={server} onChangeText={setServer} autoCapitalize="none" keyboardType="url" style={[s.input, { paddingVertical: 10 }]}
+          placeholder="https://api.su-dominio.co" placeholderTextColor={colors.muted} />
+        <Button title="Guardar y probar" kind="ghost" onPress={saveServer} style={{ marginTop: 8 }} />
+        {serverMsg ? <Text style={[s.p, { marginTop: 6 }]}>{serverMsg}</Text> : null}
+      </Section>
+
+      <Section title="Versión">
+        <Text style={s.p}>Alerta Armenia {Application.nativeApplicationVersion ?? "dev"} (compilación {Application.nativeBuildVersion ?? "-"})</Text>
+        <Button title="Buscar actualizaciones" kind="ghost" onPress={checkUpdates} style={{ marginTop: 8 }} />
+        {updMsg ? <Text style={[s.p, { marginTop: 6 }]}>{updMsg}</Text> : null}
+      </Section>
 
       <Section title="Cuenta">
         {user ? (

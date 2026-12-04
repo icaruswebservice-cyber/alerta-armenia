@@ -6,10 +6,16 @@ Telegram + IA + reportes comunitarios + alertas automáticas por proximidad**.
 - `backend/`: API FastAPI, worker de procesamiento, PostgreSQL/PostGIS, Redis.
 - `mobile/`: app Expo (React Native + TypeScript) para conductores.
 - `admin/`: panel administrativo (React + Vite).
+- `desktop/`: el panel como app de escritorio (Electron) con actualizaciones automáticas.
 - `docs/`: [arquitectura](docs/ARQUITECTURA.md), [integraciones y límites reales](docs/INTEGRACIONES.md),
-  [privacidad](docs/PRIVACIDAD.md), [pruebas](docs/PRUEBAS.md).
+  [privacidad](docs/PRIVACIDAD.md), [pruebas](docs/PRUEBAS.md), [releases y actualizaciones](docs/RELEASES.md).
 
 La app **no incluye datos de ejemplo**: el mapa se llena solo con reportes de fuentes conectadas y de usuarios.
+
+## Descargas
+Última versión: **https://github.com/icaruswebservice-cyber/alerta-armenia/releases/latest**
+(Android `.apk`, Windows `.exe`, Linux `.AppImage`). Cada push a `main` publica una versión nueva y las apps
+instaladas se actualizan solas: ver [docs/RELEASES.md](docs/RELEASES.md).
 
 ## 1. Requisitos
 - Docker y Docker Compose (o Python 3.12+, PostgreSQL 16 con PostGIS 3 y Redis 7).

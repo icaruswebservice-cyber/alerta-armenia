@@ -1,4 +1,13 @@
-export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+const BUILD_API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+
+/** Servidor de la API: el de compilación o el que se configure en la pantalla de inicio de sesión. */
+export function getApiUrl(): string {
+  return (localStorage.getItem("aa.apiUrl") || BUILD_API_URL).replace(/\/+$/, "");
+}
+export function setApiUrl(url: string) {
+  if (url.trim()) localStorage.setItem("aa.apiUrl", url.trim());
+  else localStorage.removeItem("aa.apiUrl");
+}
 
 export function getToken() {
   return sessionStorage.getItem("aa.admin.token");
@@ -12,7 +21,7 @@ export async function api<T = unknown>(path: string, init: RequestInit = {}): Pr
   const headers: Record<string, string> = { "Content-Type": "application/json", ...(init.headers as Record<string, string>) };
   const t = getToken();
   if (t) headers.Authorization = `Bearer ${t}`;
-  const r = await fetch(API_URL + path, { ...init, headers });
+  const r = await fetch(getApiUrl() + path, { ...init, headers });
   if (r.status === 401) {
     setToken(null);
     location.hash = "#/login";

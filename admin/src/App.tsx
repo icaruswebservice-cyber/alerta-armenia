@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, getToken, setToken } from "./api";
+import { api, getApiUrl, getToken, setApiUrl, setToken } from "./api";
 import Dashboard from "./pages/Dashboard";
 import Incidents from "./pages/Incidents";
 import Messages from "./pages/Messages";
@@ -24,25 +24,30 @@ function useHash() {
   return h;
 }
 
-function Login() {
+function Login({ onLogin }: { onLogin: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
+  const [server, setServer] = useState(getApiUrl());
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setApiUrl(server);
     try {
       const r = await api<{ access_token: string; user: { role: string } }>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
       if (!["admin", "moderator"].includes(r.user.role)) throw new Error("Tu cuenta no tiene permisos de administración");
       setToken(r.access_token);
       location.hash = "#/resumen";
+      onLogin();
     } catch (x) {
-      setErr((x as Error).message);
+      setErr(x instanceof TypeError ? `No hay conexión con ${getApiUrl()}` : (x as Error).message);
     }
   };
   return (
     <form className="login" onSubmit={submit}>
       <h2>Alerta <span style={{ color: "var(--accent)" }}>Armenia</span></h2>
       <p className="muted">Panel administrativo</p>
+      <label className="muted" style={{ fontSize: 12 }}>Servidor</label>
+      <input placeholder="https://api.su-dominio.co" value={server} onChange={(e) => setServer(e.target.value)} />
       <input placeholder="Correo" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
       <input placeholder="Contraseña" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
       {err && <p className="bad">{err}</p>}
@@ -53,7 +58,8 @@ function Login() {
 
 export default function App() {
   const page = useHash();
-  if (page === "login" || !getToken()) return <Login />;
+  const [, setAuthTick] = useState(0);
+  if (page === "login" || !getToken()) return <Login onLogin={() => setAuthTick((t) => t + 1)} />;
   const current = PAGES.find((p) => p.key === page) ?? PAGES[0];
   return (
     <div className="layout">

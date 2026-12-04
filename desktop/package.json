@@ -1,0 +1,33 @@
+{
+  "name": "alerta-armenia-panel",
+  "productName": "Alerta Armenia Panel",
+  "version": "0.1.0",
+  "description": "Panel administrativo de Alerta Armenia para escritorio, con actualizaciones automáticas",
+  "author": "Alerta Armenia",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "web": "node scripts/copy-web.js",
+    "start": "npm run web && electron .",
+    "dist": "npm run web && electron-builder --publish never"
+  },
+  "build": {
+    "appId": "co.alertaarmenia.panel",
+    "productName": "Alerta Armenia Panel",
+    "artifactName": "Alerta-Armenia-Panel-${version}-${os}-${arch}.${ext}",
+    "files": ["main.js", "preload.js", "web/**/*", "package.json"],
+    "directories": { "output": "release", "buildResources": "build" },
+    "publish": [{ "provider": "github", "owner": "icaruswebservice-cyber", "repo": "alerta-armenia", "releaseType": "release" }],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": { "oneClick": true, "perMachine": false, "artifactName": "Alerta-Armenia-Panel-Setup-${version}.${ext}" },
+    "linux": { "target": ["AppImage"], "category": "Utility" },
+    "mac": { "target": ["dmg"], "category": "public.app-category.utilities" }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

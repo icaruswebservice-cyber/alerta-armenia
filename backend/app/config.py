@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     app_env: str = "development"
     database_url: str = "postgresql+psycopg://alerta:alerta@localhost:5432/alerta"
     redis_url: str | None = None
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173,app://panel"  # app://panel = app de escritorio
 
     # Seguridad
     jwt_secret: str = "CAMBIAR-EN-PRODUCCION"
