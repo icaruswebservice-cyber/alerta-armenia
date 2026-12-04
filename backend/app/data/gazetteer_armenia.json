@@ -1,0 +1,23 @@
+{
+  "_comment": "Alias locales → texto geocodificable. NO contiene coordenadas: el punto lo resuelve el geocodificador (Google o Nominatim) y se valida contra el bbox de la ciudad. Editable por el equipo local: agregue barrios, apodos y referencias. kind: via | referencia | zona | via_intermunicipal",
+  "city": "Armenia",
+  "department": "Quindío",
+  "entries": [
+    {"name": "Avenida Bolívar", "kind": "via", "aliases": ["avenida bolivar", "av bolivar", "av. bolivar", "la bolivar"], "query": "Avenida Bolívar, Armenia, Quindío"},
+    {"name": "Avenida Centenario", "kind": "via", "aliases": ["avenida centenario", "av centenario", "av. centenario", "la centenario"], "query": "Avenida Centenario, Armenia, Quindío"},
+    {"name": "Parque de la Vida", "kind": "referencia", "aliases": ["parque de la vida", "pque de la vida"], "query": "Parque de la Vida, Armenia, Quindío"},
+    {"name": "Plaza de Bolívar", "kind": "referencia", "aliases": ["plaza de bolivar", "plaza bolivar"], "query": "Plaza de Bolívar, Armenia, Quindío"},
+    {"name": "Estadio Centenario", "kind": "referencia", "aliases": ["estadio centenario", "el estadio"], "query": "Estadio Centenario, Armenia, Quindío"},
+    {"name": "Universidad del Quindío", "kind": "referencia", "aliases": ["universidad del quindio", "uniquindio", "la uniquindio", "la u del quindio"], "query": "Universidad del Quindío, Armenia, Quindío"},
+    {"name": "Terminal de Transportes de Armenia", "kind": "referencia", "aliases": ["terminal de transportes", "la terminal", "terminal"], "query": "Terminal de Transportes, Armenia, Quindío"},
+    {"name": "Aeropuerto Internacional El Edén", "kind": "referencia", "aliases": ["aeropuerto el eden", "aeropuerto", "el eden"], "query": "Aeropuerto Internacional El Edén, Quindío"},
+    {"name": "Vía al aeropuerto El Edén", "kind": "via_intermunicipal", "aliases": ["para el aeropuerto", "pal aeropuerto", "via al aeropuerto", "hacia el aeropuerto"], "query": "Vía Armenia - Aeropuerto El Edén"},
+    {"name": "Vía Armenia - Montenegro", "kind": "via_intermunicipal", "aliases": ["via a montenegro", "via montenegro", "para montenegro", "salida a montenegro"], "query": "Vía Armenia - Montenegro, Quindío"},
+    {"name": "Vía Armenia - Calarcá", "kind": "via_intermunicipal", "aliases": ["via a calarca", "via calarca", "para calarca", "salida a calarca"], "query": "Vía Armenia - Calarcá, Quindío"},
+    {"name": "Vía Armenia - Circasia", "kind": "via_intermunicipal", "aliases": ["via a circasia", "via circasia", "para circasia", "salida a circasia"], "query": "Vía Armenia - Circasia, Quindío"},
+    {"name": "Vía Armenia - La Tebaida", "kind": "via_intermunicipal", "aliases": ["via a la tebaida", "via tebaida", "para la tebaida", "salida a la tebaida"], "query": "Vía Armenia - La Tebaida, Quindío"},
+    {"name": "Centro de Armenia", "kind": "zona", "aliases": ["el centro", "centro"], "query": "Centro, Armenia, Quindío"},
+    {"name": "Norte de Armenia", "kind": "zona", "aliases": ["el norte", "al norte", "zona norte"], "query": "Norte, Armenia, Quindío"},
+    {"name": "Sur de Armenia", "kind": "zona", "aliases": ["el sur", "zona sur"], "query": "Sur, Armenia, Quindío"}
+  ]
+}

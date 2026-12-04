@@ -1,0 +1,12 @@
+.env
+*.env.local
+__pycache__/
+.pytest_cache/
+backend/media/
+node_modules/
+dist/
+.expo/
+mobile/ios/
+mobile/android/
+*.log
+.DS_Store

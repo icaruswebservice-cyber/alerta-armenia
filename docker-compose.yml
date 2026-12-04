@@ -1,0 +1,56 @@
+# Entorno completo: docker compose up --build
+# API: http://localhost:8000 (docs en /docs) · Panel: http://localhost:5173
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: alerta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-alerta}
+      POSTGRES_DB: alerta
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alerta"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://alerta:${POSTGRES_PASSWORD:-alerta}@db:5432/alerta
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+    ports: ["8000:8000"]
+    volumes: [media:/app/media]
+    restart: unless-stopped
+
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://alerta:${POSTGRES_PASSWORD:-alerta}@db:5432/alerta
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ./admin
+      args:
+        VITE_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+    ports: ["5173:80"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  media:
