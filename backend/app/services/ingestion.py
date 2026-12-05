@@ -143,7 +143,12 @@ def process_message(db: Session, msg: InboundMessage) -> str:
             precision = "via" if ex.road else "zona"  # no se pudo ubicar: queda como ubicación incierta
 
     occurred = (msg.sent_at or msg.received_at) - timedelta(minutes=ex.minutes_ago or 0)
-    contributor = f"p:{msg.sender_pseudonym}" if msg.sender_pseudonym else f"s:{msg.source_id}:{msg.id}"
+    if msg.sender_pseudonym:
+        contributor = f"p:{msg.sender_pseudonym}"
+    elif source and source.type == "noticias":
+        contributor = f"s:{msg.source_id}"  # varias notas del mismo medio cuentan como una sola fuente
+    else:
+        contributor = f"s:{msg.source_id}:{msg.id}"
     report = Report(origin="message", source_id=msg.source_id, message_id=msg.id, contributor_key=contributor,
                     category=ex.category, precision=precision, location_text=ex.location_text,
                     description=ex.summary, confidence=ex.confidence, occurred_at=occurred,

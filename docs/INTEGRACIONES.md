@@ -76,6 +76,27 @@ revíselas antes de depender de ellas.
 - Roads API no se usa por ahora: la distancia por carretera de Routes API ya resuelve el caso "misma zona, otra
   vía". Queda como mejora (snap-to-road para trazas).
 - Sin clave: geocodificación con Nominatim y distancia en línea recta + filtro de rumbo.
+- **Navegación paso a paso** (`GET /geo/route`): la misma clave de servidor con Routes API `computeRoutes`,
+  pidiendo `legs.steps.navigationInstructions` y la polilínea. Con `ROUTES_TRAFFIC_AWARE=true` (por defecto) usa
+  `routingPreference=TRAFFIC_AWARE`: tiempos con el tráfico real de Google, pero se factura como
+  **Compute Routes Pro** ([SKU](https://developers.google.com/maps/billing-and-pricing/sku-details/routes)).
+  Pedir tráfico por tramo de la polilínea sería Enterprise y no se usa. El servidor añade los reportes viales que
+  quedan a ≤ 60 m de la ruta. La app guía con voz, recalcula al desviarse (3 lecturas fuera, máx. cada 20 s) y
+  mantiene la pantalla encendida. Sin clave, la app ofrece abrir el destino en Google Maps o Waze con sus
+  enlaces oficiales (`google.com/maps/dir/?api=1` y `waze.com/ul`).
+- **Mapa de PC** (`GOOGLE_MAPS_BROWSER_KEY`): Maps JavaScript API + Places API (New) + Geolocation API.
+
+## 4b. Noticias de tránsito (RSS de medios)
+- Se leen **solo los feeds RSS públicos** que los medios publican para ese fin (titular, resumen y enlace); no se
+  descargan ni copian las páginas. Verificado el 2026-12-05: `https://cronicadelquindio.com/feed/` (Crónica del
+  Quindío, RSS 2.0, actualizado a diario). Se configuran en `NEWS_FEEDS="Nombre|https://…,Otro|https://…"`.
+- Filtro: vocabulario vial **y** un lugar del Quindío. Las notas de las últimas `NEWS_MAX_AGE_HOURS` (6 h) pasan
+  por la misma IA que los mensajes: solo generan alerta si dicen un lugar concreto (misma regla de "no inventar
+  coordenadas"). Las más viejas solo se listan. Varias notas del mismo medio cuentan como **una** fuente, con
+  confiabilidad 0,5, así que una nota sola no "confirma" un incidente.
+- La app y el PC muestran la lista "Noticias de tránsito" con el medio, la hora y el enlace a la nota original.
+- Cuentas oficiales (Secretaría de Tránsito en X/Facebook): no tienen API gratuita de lectura; si la entidad
+  publica un RSS o firma convenio, se agrega igual que un medio.
 
 ## 5. Waze for Cities
 - Solo pueden inscribirse **entidades de gobierno u operadores viales**

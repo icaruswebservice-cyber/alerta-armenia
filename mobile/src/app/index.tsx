@@ -2,7 +2,7 @@ import * as Location from "expo-location";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, FlatList, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import MapView, { Marker, PROVIDER_GOOGLE, Region } from "react-native-maps";
+import MapView, { Marker, Polyline, PROVIDER_GOOGLE, Region } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
@@ -13,6 +13,8 @@ import { haversine } from "../alerts/geo";
 import { CATEGORY_LABEL, Incident, STATUS_LABEL } from "../alerts/types";
 import { CategoryBadge, timeAgo } from "../components/ui";
 import { getWsUrl } from "../config";
+import { NavBanner, NavSheet } from "../nav/NavUI";
+import { useNavigation } from "../nav/useNavigation";
 import { useAuth } from "../store/auth";
 import { loadSettings, saveSettings } from "../store/storage";
 import { categoryColor, colors, darkMapStyle } from "../theme";
@@ -36,6 +38,12 @@ export default function MapScreen() {
   const [expanded, setExpanded] = useState(false);
   const [traffic, setTraffic] = useState(true);
   const banner = useRef(new Animated.Value(0)).current;
+  const navFix = useMemo(() => (fix ? {
+    lat: fix.coords.latitude, lon: fix.coords.longitude, heading: fix.coords.heading, speed: fix.coords.speed, accuracy: fix.coords.accuracy,
+  } : null), [fix]);
+  const nav = useNavigation(navFix, settings.voice);
+  const navigating = nav.status === "navigating";
+  const navActive = nav.status !== "idle";
   const busy = useRef(false);
 
   useFocusEffect(useCallback(() => { loadSettings().then(setSettings); }, []));
@@ -77,8 +85,11 @@ export default function MapScreen() {
         busy.current = false;
       }
     })();
-    if (follow) {
-      map.current?.animateCamera({ center: { latitude: f.lat, longitude: f.lon }, heading: (f.speed ?? 0) > 2 ? f.heading ?? 0 : 0, zoom: 15.5 }, { duration: 600 });
+    if (follow && navigating) {
+      // Vista de conducción: más cerca, inclinada y orientada hacia donde vas
+      map.current?.animateCamera({ center: { latitude: f.lat, longitude: f.lon }, heading: (f.speed ?? 0) > 1 ? f.heading ?? 0 : 0, pitch: 45, zoom: 17.5 }, { duration: 600 });
+    } else if (follow && !navActive) {
+      map.current?.animateCamera({ center: { latitude: f.lat, longitude: f.lon }, heading: (f.speed ?? 0) > 2 ? f.heading ?? 0 : 0, pitch: 0, zoom: 15.5 }, { duration: 600 });
     }
   }, [fix]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -139,6 +150,7 @@ export default function MapScreen() {
       if (res[0]) {
         setFollow(false);
         map.current?.animateCamera({ center: { latitude: res[0].lat, longitude: res[0].lon }, zoom: 16 }, { duration: 700 });
+        nav.preview({ lat: res[0].lat, lon: res[0].lon, label: res[0].address || query.trim() });
       }
     } catch { /* sin resultados */ }
   };
@@ -160,8 +172,17 @@ export default function MapScreen() {
         showsBuildings
         showsIndoors={false}
         onPanDrag={() => setFollow(false)}
+        onLongPress={(e) => {
+          if (navigating) return;
+          const c = e.nativeEvent.coordinate;
+          nav.preview({ lat: c.latitude, lon: c.longitude, label: "Punto seleccionado en el mapa" });
+        }}
         toolbarEnabled={false}
       >
+        {nav.geo && nav.geo.pts.length > 1 ? (
+          <Polyline coordinates={nav.geo.pts.map((p) => ({ latitude: p.lat, longitude: p.lon }))} strokeColor="#3BA7FF" strokeWidth={7} zIndex={1} />
+        ) : null}
+        {nav.dest ? <Marker coordinate={{ latitude: nav.dest.lat, longitude: nav.dest.lon }} pinColor="#2ECC71" title={nav.dest.label} /> : null}
         {located.map((i) => (
           <Marker key={i.id} coordinate={{ latitude: i.lat!, longitude: i.lon! }} onPress={() => router.push(`/incident/${i.id}`)}
             opacity={i.status === "posiblemente_activo" ? 0.6 : 1} tracksViewChanges={false}>
@@ -170,10 +191,15 @@ export default function MapScreen() {
         ))}
       </MapView>
 
+      <NavBanner nav={nav} top={insets.top + 8} />
+
       {/* Buscador */}
-      <View style={[st.searchWrap, { top: insets.top + 8 }]}>
-        <TextInput value={query} onChangeText={setQuery} onSubmitEditing={search} placeholder="Buscar calle, barrio o lugar"
+      <View style={[st.searchWrap, { top: insets.top + 8 }, (navigating || nav.status === "arrived") && { display: "none" }]}>
+        <TextInput value={query} onChangeText={setQuery} onSubmitEditing={search} placeholder="¿A dónde vas? Busca o mantén presionado el mapa"
           placeholderTextColor={colors.muted} style={st.search} returnKeyType="search" />
+        <Pressable style={st.iconBtn} onPress={() => router.push("/news")} accessibilityLabel="Noticias de tránsito">
+          <Text style={st.iconTxt}>📰</Text>
+        </Pressable>
         <Pressable style={st.iconBtn} onPress={() => router.push("/settings")} accessibilityLabel="Ajustes">
           <Text style={st.iconTxt}>⚙︎</Text>
         </Pressable>
@@ -189,7 +215,7 @@ export default function MapScreen() {
       ) : null}
 
       {/* Botones flotantes */}
-      <View style={[st.fabs, { bottom: (expanded ? 360 : 190) + insets.bottom }]}>
+      <View style={[st.fabs, { bottom: (navActive ? 210 : expanded ? 360 : 190) + insets.bottom }]}>
         <Pressable style={[st.fab, !settings.enabled && { backgroundColor: colors.panelAlt }]} onPress={toggleAlerts} accessibilityLabel="Activar o desactivar alertas">
           <Text style={st.fabTxt}>{settings.enabled ? "🔔" : "🔕"}</Text>
         </Pressable>
@@ -204,8 +230,10 @@ export default function MapScreen() {
         </Pressable>
       </View>
 
+      <NavSheet nav={nav} bottom={insets.bottom} />
+
       {/* Panel inferior */}
-      <View style={[st.sheet, { paddingBottom: insets.bottom + 8, height: (expanded ? 350 : 180) + insets.bottom }]}>
+      <View style={[st.sheet, navActive && { display: "none" }, { paddingBottom: insets.bottom + 8, height: (expanded ? 350 : 180) + insets.bottom }]}>
         <Pressable onPress={() => setExpanded((e) => !e)} style={{ alignItems: "center", paddingBottom: 6 }}>
           <View style={st.handle} />
         </Pressable>

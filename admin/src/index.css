@@ -60,3 +60,9 @@ button.link { background:none; border:none; color:var(--accent); padding:0; marg
 .modal { width:440px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:22px; }
 .modal input { width:100%; margin:4px 0 12px; }
 @media (max-width: 800px) { .home-map { right:0; } .home-side { display:none; } .home-top, .home-quick { right:12px; } .home-fabs { right:12px; } }
+.tabs { display:flex; gap:6px; margin-bottom:12px; }
+.tabs button { flex:1; padding:8px; } .tabs button.on { border-color:var(--accent); color:var(--accent); }
+.news { display:block; padding:10px; border-radius:10px; color:var(--text); text-decoration:none; border:1px solid var(--border); margin-bottom:8px; }
+.news:hover { border-color:var(--accent); }
+.ellipsis2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:12px; margin:4px 0; }
+ol.steps { padding-left:20px; margin:8px 0 14px; } ol.steps li { margin-bottom:6px; } ol.steps li.cur { color:var(--accent); font-weight:700; }

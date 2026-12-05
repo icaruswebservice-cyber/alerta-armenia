@@ -18,6 +18,8 @@ export interface MapAdapter {
   setIncidents(list: Incident[], onClick: (i: Incident) => void): void;
   setPlaces(list: Place[]): void;
   setTraffic(on: boolean): void;
+  setRoute(pts: { lat: number; lon: number }[] | null, dest: { lat: number; lon: number } | null): void;
+  onPick(cb: (lat: number, lon: number) => void): void;
   onUserMove(cb: () => void): void;
   destroy(): void;
 }
@@ -101,6 +103,8 @@ export function createGoogleAdapter(el: HTMLElement): MapAdapter {
   let meCircle: google.maps.Circle | null = null;
   let incs: google.maps.Marker[] = [];
   let places: google.maps.Marker[] = [];
+  let routeLine: google.maps.Polyline | null = null;
+  let destMarker: google.maps.Marker | null = null;
   const info = new google.maps.InfoWindow();
   return {
     kind: "google",
@@ -137,6 +141,19 @@ export function createGoogleAdapter(el: HTMLElement): MapAdapter {
       });
     },
     setTraffic: (on) => traffic.setMap(on ? map : null),
+    setRoute(pts, dest) {
+      routeLine?.setMap(null);
+      destMarker?.setMap(null);
+      routeLine = destMarker = null;
+      if (pts && pts.length > 1) {
+        routeLine = new google.maps.Polyline({ map, path: pts.map((p) => ({ lat: p.lat, lng: p.lon })), strokeColor: "#3BA7FF", strokeWeight: 7, strokeOpacity: 0.9, zIndex: 300 });
+        const b = new google.maps.LatLngBounds();
+        pts.forEach((p) => b.extend({ lat: p.lat, lng: p.lon }));
+        map.fitBounds(b, 80);
+      }
+      if (dest) destMarker = new google.maps.Marker({ map, position: { lat: dest.lat, lng: dest.lon }, title: "Destino", zIndex: 600 });
+    },
+    onPick: (cb) => { map.addListener("rightclick", (e: google.maps.MapMouseEvent) => e.latLng && cb(e.latLng.lat(), e.latLng.lng())); },
     onUserMove: (cb) => { map.addListener("dragstart", cb); },
     destroy() { incs.forEach((m) => m.setMap(null)); places.forEach((m) => m.setMap(null)); meDot?.setMap(null); meCircle?.setMap(null); },
   };
@@ -180,6 +197,7 @@ export function createLeafletAdapter(el: HTMLElement): MapAdapter {
   const placeLayer = L.layerGroup().addTo(map);
   let meDot: L.CircleMarker | null = null;
   let meCircle: L.Circle | null = null;
+  const routeLayer = L.layerGroup().addTo(map);
   return {
     kind: "osm",
     center: (lat, lon, zoom) => map.setView([lat, lon], zoom ?? map.getZoom()),
@@ -209,6 +227,15 @@ export function createLeafletAdapter(el: HTMLElement): MapAdapter {
       }
     },
     setTraffic: () => undefined, // OpenStreetMap no tiene capa de tráfico en vivo
+    setRoute(pts, dest) {
+      routeLayer.clearLayers();
+      if (pts && pts.length > 1) {
+        const line = L.polyline(pts.map((p) => [p.lat, p.lon] as L.LatLngTuple), { color: "#3BA7FF", weight: 7, opacity: 0.9 }).addTo(routeLayer);
+        map.fitBounds(line.getBounds(), { padding: [60, 60] });
+      }
+      if (dest) L.circleMarker([dest.lat, dest.lon], { radius: 9, color: "#fff", weight: 3, fillColor: "#2ECC71", fillOpacity: 1 }).bindTooltip("Destino").addTo(routeLayer);
+    },
+    onPick: (cb) => { map.on("contextmenu", (e: L.LeafletMouseEvent) => cb(e.latlng.lat, e.latlng.lng)); },
     onUserMove: (cb) => { map.on("dragstart", cb); },
     destroy: () => map.remove(),
   };
@@ -216,4 +243,24 @@ export function createLeafletAdapter(el: HTMLElement): MapAdapter {
 
 export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+/** Polilínea codificada de Google → puntos. */
+export function decodePolyline(encoded: string): { lat: number; lon: number }[] {
+  const pts: { lat: number; lon: number }[] = [];
+  let idx = 0, lat = 0, lon = 0;
+  while (idx < encoded.length) {
+    for (let which = 0; which < 2; which++) {
+      let shift = 0, result = 0, b: number;
+      do {
+        b = encoded.charCodeAt(idx++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      const delta = result & 1 ? ~(result >> 1) : result >> 1;
+      if (which === 0) lat += delta; else lon += delta;
+    }
+    pts.push({ lat: lat / 1e5, lon: lon / 1e5 });
+  }
+  return pts;
 }

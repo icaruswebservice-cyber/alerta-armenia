@@ -190,6 +190,20 @@ class Vote(Base):
     __table_args__ = (UniqueConstraint("incident_id", "user_id", name="uq_vote_user_incident"),)
 
 
+class NewsItem(Base):
+    """Titular de un medio (RSS) relacionado con tránsito. Se guarda el enlace a la nota original."""
+
+    __tablename__ = "news_items"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    source_id: Mapped[str] = mapped_column(ForeignKey("sources.id"), index=True)
+    url: Mapped[str] = mapped_column(String(600), unique=True)
+    title: Mapped[str] = mapped_column(String(400))
+    summary: Mapped[str | None] = mapped_column(Text)
+    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    message_id: Mapped[str | None] = mapped_column(String(36))  # mensaje enviado a la IA (si era reciente)
+
+
 class AuditLog(Base):
     __tablename__ = "audit_log"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

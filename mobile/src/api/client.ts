@@ -1,3 +1,4 @@
+import type { NavRoute } from "../nav/route";
 import { Incident } from "../alerts/types";
 import { getApiUrl } from "../config";
 import { getToken } from "../store/storage";
@@ -40,6 +41,11 @@ export interface User {
   background_location_consent_at: string | null;
 }
 
+export interface NewsItem {
+  id: string; title: string; summary: string | null; url: string; source: string; published_at: string;
+  analysis: "pendiente" | "en_mapa" | "ubicacion_incierta" | "sin_alerta" | "antigua"; incident_id: string | null;
+}
+
 export const api = {
   register: (email: string, password: string, display_name: string) =>
     request<{ access_token: string; user: User }>("/auth/register", { method: "POST", body: JSON.stringify({ email, password, display_name, accept_privacy: true }) }, false),
@@ -58,6 +64,9 @@ export const api = {
   routeDistance: (id: string, lat: number, lon: number) =>
     request<{ available: boolean; distance_m?: number | null }>(`/incidents/${id}/route-distance?lat=${lat}&lon=${lon}`),
   reverse: (lat: number, lon: number) => request<{ road: string | null; neighborhood?: string | null }>(`/geo/reverse?lat=${lat}&lon=${lon}`),
+  route: (o: { lat: number; lon: number }, d: { lat: number; lon: number }, heading?: number | null) =>
+    request<NavRoute>(`/geo/route?o_lat=${o.lat}&o_lon=${o.lon}&d_lat=${d.lat}&d_lon=${d.lon}${heading != null && heading >= 0 ? `&heading=${Math.round(heading)}` : ""}`),
+  news: (hours = 24) => request<NewsItem[]>(`/news?hours=${hours}`, {}, false),
   search: (q: string) => request<{ lat: number; lon: number; address: string }[]>(`/geo/search?q=${encodeURIComponent(q)}`),
   report: (body: { category: string; lat: number; lon: number; description?: string; gps_accuracy_m?: number | null }) =>
     request<{ report_id: string; incident: Incident }>("/reports", { method: "POST", body: JSON.stringify(body) }),

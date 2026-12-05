@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from .api import admin, auth, geo, incidents, reports, webhooks, ws
+from .api import admin, auth, geo, incidents, news, reports, webhooks, ws
 from .config import get_settings
 from .db import SessionLocal, init_db
 from .realtime import hub
@@ -49,7 +49,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Alerta Armenia API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=get_settings().cors_list, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
-for r in (auth.router, incidents.router, reports.router, geo.router, webhooks.router, admin.router, ws.router):
+for r in (auth.router, incidents.router, reports.router, geo.router, news.router, webhooks.router, admin.router,
+          ws.router):
     app.include_router(r)
 media = Path(__file__).resolve().parents[1] / "media"
 media.mkdir(exist_ok=True)

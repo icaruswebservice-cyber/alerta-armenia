@@ -38,6 +38,7 @@ export default function RootLayout() {
         <Stack.Screen name="login" options={{ title: "Tu cuenta", presentation: "modal" }} />
         <Stack.Screen name="incident/[id]" options={{ title: "Reporte vial" }} />
         <Stack.Screen name="privacy" options={{ title: "Privacidad" }} />
+        <Stack.Screen name="news" options={{ title: "Noticias de tránsito" }} />
       </Stack>
     </AuthProvider>
   );

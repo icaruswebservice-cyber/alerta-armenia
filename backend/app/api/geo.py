@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy import select
+from geoalchemy2 import Geography
+from sqlalchemy import cast, func, select
 from sqlalchemy.orm import Session
 
 from ..config import get_settings
 from ..db import get_db
-from ..models import City, User
+from ..models import LIVE_STATUSES, City, Incident, User, utcnow
 from ..ratelimit import client_ip, enforce
 from ..security import optional_user
 from ..services import geocoding, routing
@@ -61,3 +62,31 @@ def route_distance(o_lat: float, o_lon: float, d_lat: float, d_lon: float, reque
                    user: User | None = Depends(optional_user)):
     _limit("route", request, user, 120, 60)
     return routing.route_distance(o_lat, o_lon, d_lat, d_lon)
+
+
+@router.get("/route")
+def navigation_route(o_lat: float, o_lon: float, d_lat: float, d_lon: float, request: Request,
+                     heading: float | None = None, user: User | None = Depends(optional_user),
+                     db: Session = Depends(get_db)):
+    """Ruta paso a paso para navegar + reportes viales vivos que quedan sobre la ruta (a ≤ 60 m)."""
+    _limit("nav", request, user, 90, 40)
+    out = routing.compute_route(o_lat, o_lon, d_lat, d_lon, heading)
+    out["incidents_on_route"] = []
+    if out.get("found") and out.get("polyline"):
+        pts = routing.decode_polyline(out["polyline"])
+        if len(pts) >= 2:
+            wkt = "LINESTRING(" + ",".join(f"{lon} {lat}" for lat, lon in pts) + ")"
+            line = func.ST_GeogFromText(f"SRID=4326;{wkt}")
+            geog = cast(Incident.location, Geography)
+            rows = db.execute(
+                select(Incident.id, Incident.category, Incident.status, Incident.location_text,
+                       func.ST_Y(Incident.location), func.ST_X(Incident.location),
+                       func.ST_LineLocatePoint(func.ST_GeomFromText(wkt, 4326), Incident.location))
+                .where(Incident.status.in_(LIVE_STATUSES), Incident.expires_at > utcnow(),
+                       Incident.location.is_not(None), func.ST_DWithin(geog, line, 60))
+            ).all()
+            total = out.get("distance_m") or 0
+            out["incidents_on_route"] = sorted(
+                ({"id": r[0], "category": r[1], "status": r[2], "location_text": r[3], "lat": r[4], "lon": r[5],
+                  "along_m": round((r[6] or 0) * total)} for r in rows), key=lambda x: x["along_m"])
+    return out

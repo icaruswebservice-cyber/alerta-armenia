@@ -54,4 +54,4 @@ def test_route_distance_google(monkeypatch):
 
 
 def test_purge_runs(db):
-    assert set(purge(db)) == {"messages_purged", "reports_deleted", "incidents_deleted"}
+    assert set(purge(db)) == {"messages_purged", "reports_deleted", "incidents_deleted", "news_deleted"}
