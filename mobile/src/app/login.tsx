@@ -53,6 +53,9 @@ export default function LoginScreen() {
       <Pressable onPress={() => setMode(mode === "login" ? "register" : "login")} style={{ marginTop: 18, alignItems: "center" }}>
         <Text style={{ color: colors.accent }}>{mode === "login" ? "¿No tienes cuenta? Regístrate" : "Ya tengo cuenta"}</Text>
       </Pressable>
+      <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} style={{ marginTop: 18, alignItems: "center" }}>
+        <Text style={{ color: colors.muted }}>Ahora no, seguir en el mapa</Text>
+      </Pressable>
     </ScrollView>
   );
 }

@@ -36,13 +36,15 @@ export const categoryGlyph: Record<Category, string> = {
   otro: "📍",
 };
 
-/** Estilo oscuro para Google Maps (Android / iOS con PROVIDER_GOOGLE). */
+/** Estilo oscuro para Google Maps (Android / iOS con PROVIDER_GOOGLE). Deja visibles tiendas y lugares de Google. */
 export const darkMapStyle = [
   { elementType: "geometry", stylers: [{ color: "#0f1620" }] },
   { elementType: "labels.text.fill", stylers: [{ color: "#8a9bb0" }] },
   { elementType: "labels.text.stroke", stylers: [{ color: "#0b0f14" }] },
-  { featureType: "poi", stylers: [{ visibility: "off" }] },
-  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "poi", elementType: "geometry", stylers: [{ color: "#16212d" }] },
+  { featureType: "poi", elementType: "labels.text.fill", stylers: [{ color: "#c9a560" }] },
+  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#13261c" }] },
+  { featureType: "transit", elementType: "geometry", stylers: [{ color: "#1d2733" }] },
   { featureType: "road", elementType: "geometry", stylers: [{ color: "#1f2a37" }] },
   { featureType: "road.arterial", elementType: "geometry", stylers: [{ color: "#263242" }] },
   { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#34465c" }] },

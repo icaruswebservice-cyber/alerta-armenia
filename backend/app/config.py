@@ -39,6 +39,7 @@ class Settings(BaseSettings):
 
     # Google Maps Platform (solo servidor)
     google_maps_api_key: str | None = None
+    google_maps_browser_key: str | None = None
     # Nominatim (OpenStreetMap) como respaldo gratuito. Política: máx. 1 req/s y User-Agent identificable.
     nominatim_enabled: bool = True
     nominatim_url: str = "https://nominatim.openstreetmap.org"

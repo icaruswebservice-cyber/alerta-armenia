@@ -2,7 +2,7 @@
   "name": "alerta-armenia-panel",
   "productName": "Alerta Armenia Panel",
   "version": "0.1.0",
-  "description": "Panel administrativo de Alerta Armenia para escritorio, con actualizaciones automáticas",
+  "description": "Alerta Armenia para escritorio: mapa en vivo con tu ubicación, lugares y reportes viales; panel administrativo opcional",
   "author": "Alerta Armenia",
   "license": "UNLICENSED",
   "main": "main.js",

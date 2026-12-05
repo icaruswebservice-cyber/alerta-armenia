@@ -34,6 +34,7 @@ export default function MapScreen() {
   const [road, setRoad] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
+  const [traffic, setTraffic] = useState(true);
   const banner = useRef(new Animated.Value(0)).current;
   const busy = useRef(false);
 
@@ -133,7 +134,6 @@ export default function MapScreen() {
   const search = async () => {
     Keyboard.dismiss();
     if (query.trim().length < 3) return;
-    if (!user) return router.push("/login");
     try {
       const res = await api.search(query.trim());
       if (res[0]) {
@@ -155,7 +155,10 @@ export default function MapScreen() {
         showsUserLocation
         showsMyLocationButton={false}
         showsCompass={false}
-        showsTraffic={false}
+        showsTraffic={traffic}
+        showsPointsOfInterests
+        showsBuildings
+        showsIndoors={false}
         onPanDrag={() => setFollow(false)}
         toolbarEnabled={false}
       >
@@ -189,6 +192,9 @@ export default function MapScreen() {
       <View style={[st.fabs, { bottom: (expanded ? 360 : 190) + insets.bottom }]}>
         <Pressable style={[st.fab, !settings.enabled && { backgroundColor: colors.panelAlt }]} onPress={toggleAlerts} accessibilityLabel="Activar o desactivar alertas">
           <Text style={st.fabTxt}>{settings.enabled ? "🔔" : "🔕"}</Text>
+        </Pressable>
+        <Pressable style={[st.fab, traffic && { borderColor: colors.accent }]} onPress={() => setTraffic(!traffic)} accessibilityLabel="Tráfico en vivo">
+          <Text style={st.fabTxt}>🚦</Text>
         </Pressable>
         <Pressable style={[st.fab, follow && { borderColor: colors.accent }]} onPress={() => setFollow(true)} accessibilityLabel="Centrar en mi ubicación">
           <Text style={st.fabTxt}>◎</Text>

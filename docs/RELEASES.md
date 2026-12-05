@@ -49,6 +49,7 @@ Settings → Secrets and variables → Actions.
 | Tipo | Nombre | Para qué |
 |---|---|---|
 | Variable | `PUBLIC_API_URL` | URL HTTPS pública de su API. Queda como servidor por defecto en la app y el panel (también se puede escribir en Ajustes / inicio de sesión) |
+| Secreto | `GOOGLE_MAPS_BROWSER_KEY` | Opcional. Mapa de Google en la app de PC (tiendas, lugares, tráfico) y ubicación del PC. Clave con Maps JavaScript API, Places API (New) y Geolocation API, con facturación activa y cuota diaria. Va dentro del instalador, así que es visible: restrínjala por API (las restricciones por referente no aplican al origen `app://panel`). También se puede pegar en ⚙️ dentro de la app o publicarla desde la API con `GOOGLE_MAPS_BROWSER_KEY` |
 | Secreto | `GOOGLE_MAPS_MOBILE_KEY` | Mapa de Google en Android (restringida a `co.alertaarmenia.app` + SHA-1 del keystore) |
 | Secreto | `EXPO_TOKEN` | Activa las actualizaciones OTA silenciosas |
 | Variable | `EAS_PROJECT_ID` | Id del proyecto de Expo (OTA) |

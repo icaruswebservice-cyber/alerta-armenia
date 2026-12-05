@@ -5,8 +5,8 @@ Telegram + IA + reportes comunitarios + alertas automáticas por proximidad**.
 
 - `backend/`: API FastAPI, worker de procesamiento, PostgreSQL/PostGIS, Redis.
 - `mobile/`: app Expo (React Native + TypeScript) para conductores.
-- `admin/`: panel administrativo (React + Vite).
-- `desktop/`: el panel como app de escritorio (Electron) con actualizaciones automáticas.
+- `admin/`: app web/PC (React + Vite): abre en un **mapa en vivo** sin cuenta (tu ubicación, lugares de Google Maps si hay clave, tráfico y reportes viales); el **panel administrativo** es una sección aparte con inicio de sesión.
+- `desktop/`: esa misma app para PC (Electron) con actualizaciones automáticas.
 - `docs/`: [arquitectura](docs/ARQUITECTURA.md), [integraciones y límites reales](docs/INTEGRACIONES.md),
   [privacidad](docs/PRIVACIDAD.md), [pruebas](docs/PRUEBAS.md), [releases y actualizaciones](docs/RELEASES.md).
 
@@ -29,7 +29,7 @@ cp .env.example .env
 docker compose up --build
 ```
 - API y documentación interactiva: http://localhost:8000/docs
-- Panel: http://localhost:5173 (entre con INITIAL_ADMIN_EMAIL / INITIAL_ADMIN_PASSWORD)
+- Mapa: http://localhost:5173 (no necesita cuenta). Panel administrativo: botón **Admin**, con INITIAL_ADMIN_EMAIL / INITIAL_ADMIN_PASSWORD
 
 Sin Docker:
 ```bash

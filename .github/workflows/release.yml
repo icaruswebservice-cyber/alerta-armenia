@@ -70,6 +70,7 @@ jobs:
         working-directory: admin
         env:
           VITE_API_URL: ${{ vars.PUBLIC_API_URL }}
+          VITE_GOOGLE_MAPS_BROWSER_KEY: ${{ secrets.GOOGLE_MAPS_BROWSER_KEY }}
         run: |
           npm ci
           npm run build

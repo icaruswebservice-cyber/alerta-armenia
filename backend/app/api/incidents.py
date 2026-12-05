@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from geoalchemy2.functions import ST_DWithin
 from geoalchemy2 import Geography
 from sqlalchemy import cast, func, select
@@ -10,9 +10,9 @@ from .. import realtime
 from ..config import get_settings
 from ..db import get_db
 from ..models import LIVE_STATUSES, Incident, User, Vote, utcnow
-from ..ratelimit import enforce
+from ..ratelimit import client_ip, enforce
 from ..schemas import IncidentOut, VoteIn
-from ..security import current_user
+from ..security import current_user, optional_user
 from ..services import routing
 from ..services.serializers import incident_dict
 from ..services.validation import apply_vote, latlon, point, recompute, reliability_map
@@ -85,9 +85,9 @@ def vote(incident_id: str, body: VoteIn, user: User = Depends(current_user), db:
 
 
 @router.get("/{incident_id}/route-distance")
-def route_distance(incident_id: str, lat: float, lon: float, user: User = Depends(current_user),
-                   db: Session = Depends(get_db)):
-    enforce(f"route:{user.id}", 120, 3600)
+def route_distance(incident_id: str, lat: float, lon: float, request: Request,
+                   user: User | None = Depends(optional_user), db: Session = Depends(get_db)):
+    enforce(f"route:{user.id}" if user else f"route:ip:{client_ip(request)}", 120 if user else 60, 3600)
     inc = db.get(Incident, incident_id)
     if not inc or inc.location is None:
         raise HTTPException(404, "Incidente sin ubicación")

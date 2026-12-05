@@ -119,6 +119,16 @@ def test_public_config_and_route_without_key(client, user_headers):
     r = client.get("/geo/route-distance", params={"o_lat": P[0], "o_lon": P[1], "d_lat": P[0] + .01, "d_lon": P[1]},
                    headers=user_headers)
     assert r.json()["available"] is False
+    assert "google_maps_browser_key" in cfg
+
+
+def test_geo_works_without_account(client):
+    # Iniciar sesión es opcional: ver el mapa, buscar y medir distancia por vía no exigen cuenta.
+    r = client.get("/geo/route-distance", params={"o_lat": P[0], "o_lon": P[1], "d_lat": P[0] + .01, "d_lon": P[1]})
+    assert r.status_code == 200 and r.json()["available"] is False
+    assert client.get("/incidents", params={"lat": P[0], "lon": P[1]}).status_code == 200
+    # Reportar y votar sí exigen cuenta
+    assert client.post("/reports", json={"category": "obra", "lat": P[0], "lon": P[1]}).status_code == 401
 
 
 def test_websocket_receives_events(client, user_headers):

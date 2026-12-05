@@ -70,3 +70,17 @@ export interface User {
 }
 
 export const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("es-CO", { dateStyle: "short", timeStyle: "short" }) : "—");
+
+/** Clave de navegador de Google Maps (Maps JavaScript API). Orden: la pegada en Ajustes, la de compilación,
+ *  y si no hay, la que entregue el servidor en /geo/config. Nunca se escribe en el código. */
+const BUILD_MAPS_KEY: string = import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY ?? "";
+export function getLocalMapsKey(): string {
+  return localStorage.getItem("aa.mapsKey") || BUILD_MAPS_KEY;
+}
+export function setLocalMapsKey(k: string) {
+  if (k.trim()) localStorage.setItem("aa.mapsKey", k.trim());
+  else localStorage.removeItem("aa.mapsKey");
+}
+export function getWsUrl(): string {
+  return getApiUrl().replace(/^http/, "ws") + "/ws/incidents";
+}
